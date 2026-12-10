@@ -161,7 +161,18 @@ function confirmDelete() {
         </div>
       </section>
 
-      <div v-if="task.isCustom" class="flex justify-end border-t border-[#272c3a] pt-4">
+      <div
+        v-if="task.isCustom"
+        class="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#272c3a] pt-4"
+      >
+        <RouterLink
+          :to="{ name: 'edit-task', params: { id: task.id } }"
+          class="inline-flex items-center gap-2 rounded-md border border-[#272c3a] bg-[#1d212d] px-3.5 py-2 text-xs font-medium text-[#d1d5db] transition-colors hover:bg-[#232836] hover:text-white"
+        >
+          <AppIcon name="edit" :size="14" />
+          <span>Edit Custom Task</span>
+        </RouterLink>
+
         <button
           type="button"
           class="inline-flex items-center gap-2 rounded-md border border-[#4a2228] bg-[#2a1518] px-3.5 py-2 text-xs font-medium text-[#f87171] transition-colors hover:bg-[#381b20]"

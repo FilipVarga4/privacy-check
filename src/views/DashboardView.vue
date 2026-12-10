@@ -104,6 +104,7 @@ function confirmReset() {
           :key="task.id"
           :task="task"
           :allow-delete="false"
+          :allow-edit="false"
           @toggle="store.toggleTask"
         />
       </div>

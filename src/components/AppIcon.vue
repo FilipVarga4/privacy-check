@@ -102,5 +102,10 @@ defineProps({
     <template v-else-if="name === 'chevron-right'">
       <path d="M9 6L15 12L9 18" />
     </template>
+
+    <template v-else-if="name === 'edit'">
+      <path d="M12 20H21" />
+      <path d="M16.5 3.5A2.12 2.12 0 0 1 19.5 6.5L7 19L3 20L4 16L16.5 3.5Z" />
+    </template>
   </svg>
 </template>

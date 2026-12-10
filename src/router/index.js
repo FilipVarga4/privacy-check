@@ -2,6 +2,8 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import DashboardView from '../views/DashboardView.vue'
 import AuditChecklistView from '../views/AuditChecklistView.vue'
 import TaskDetailView from '../views/TaskDetailView.vue'
+import AddTaskView from '../views/AddTaskView.vue'
+import EditTaskView from '../views/EditTaskView.vue'
 
 const routes = [
   {
@@ -23,9 +25,16 @@ const routes = [
     meta: { title: 'Task Detail' },
   },
   {
+    path: '/audit/:id/edit',
+    name: 'edit-task',
+    component: EditTaskView,
+    meta: { title: 'Edit Custom Task' },
+  },
+  {
     path: '/add',
     name: 'add-task',
-    redirect: '/',
+    component: AddTaskView,
+    meta: { title: 'Add Custom Task' },
   },
   {
     path: '/:pathMatch(.*)*',

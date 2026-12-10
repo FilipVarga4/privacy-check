@@ -201,6 +201,27 @@ export const useAuditStore = defineStore('audit', () => {
     return newTask
   }
 
+  function updateCustomTask(id, { title, category, impact, summary, risk, steps, tools }) {
+    const target = tasks.value.find((task) => task.id === id && task.isCustom)
+    if (!target) return null
+
+    const cleanedSteps = (steps || [])
+      .map((step) => (typeof step === 'string' ? step.trim() : ''))
+      .filter(Boolean)
+
+    target.title = title.trim()
+    target.category = CATEGORIES.includes(category) ? category : target.category
+    target.impact = Object.prototype.hasOwnProperty.call(IMPACT_WEIGHTS, impact)
+      ? impact
+      : target.impact
+    target.summary = summary.trim()
+    target.risk = risk.trim()
+    target.steps = cleanedSteps
+    target.tools = normalizeTools(tools)
+
+    return target
+  }
+
   function deleteCustomTask(id) {
     const index = tasks.value.findIndex((task) => task.id === id && task.isCustom)
     if (index === -1) return false
@@ -227,6 +248,7 @@ export const useAuditStore = defineStore('audit', () => {
     getTaskById,
     toggleTask,
     addCustomTask,
+    updateCustomTask,
     deleteCustomTask,
     resetProgress,
   }

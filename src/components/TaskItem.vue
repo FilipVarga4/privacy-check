@@ -16,6 +16,10 @@ defineProps({
     type: Boolean,
     default: true,
   },
+  allowEdit: {
+    type: Boolean,
+    default: true,
+  },
 })
 
 const emit = defineEmits(['toggle', 'delete'])
@@ -75,6 +79,16 @@ const emit = defineEmits(['toggle', 'delete'])
       </span>
 
       <ImpactBadge :impact="task.impact" />
+
+      <RouterLink
+        v-if="allowEdit && task.isCustom"
+        :to="{ name: 'edit-task', params: { id: task.id } }"
+        :aria-label="`Edit custom task '${task.title}'`"
+        title="Edit custom task"
+        class="rounded p-1.5 text-[#9ca3af] transition-colors hover:bg-[#1d212d] hover:text-[#f3f4f6]"
+      >
+        <AppIcon name="edit" :size="15" />
+      </RouterLink>
 
       <button
         v-if="allowDelete && task.isCustom"
