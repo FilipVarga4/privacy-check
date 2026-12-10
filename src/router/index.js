@@ -1,5 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import DashboardView from '../views/DashboardView.vue'
+import AuditChecklistView from '../views/AuditChecklistView.vue'
+import TaskDetailView from '../views/TaskDetailView.vue'
 
 const routes = [
   {
@@ -11,12 +13,14 @@ const routes = [
   {
     path: '/audit',
     name: 'audit',
-    redirect: '/',
+    component: AuditChecklistView,
+    meta: { title: 'Audit Checklist' },
   },
   {
     path: '/audit/:id',
     name: 'task-detail',
-    redirect: '/',
+    component: TaskDetailView,
+    meta: { title: 'Task Detail' },
   },
   {
     path: '/add',
