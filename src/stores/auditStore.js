@@ -235,6 +235,89 @@ export const useAuditStore = defineStore('audit', () => {
     })
   }
 
+  function exportAuditData() {
+    return {
+      app: 'PrivacyCheck',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      completedIds: tasks.value.filter((task) => task.completed).map((task) => task.id),
+      customTasks: tasks.value
+        .filter((task) => task.isCustom)
+        .map((task) => ({
+          ...task,
+          steps: [...task.steps],
+          tools: task.tools.map((tool) => ({ ...tool })),
+        })),
+    }
+  }
+
+  function importAuditData(rawInput) {
+    let parsed = rawInput
+
+    if (typeof rawInput === 'string') {
+      try {
+        parsed = JSON.parse(rawInput)
+      } catch {
+        return { ok: false, error: 'Invalid JSON file. Could not parse backup.' }
+      }
+    }
+
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      Array.isArray(parsed) ||
+      !Array.isArray(parsed.completedIds) ||
+      (parsed.customTasks !== undefined && !Array.isArray(parsed.customTasks))
+    ) {
+      return { ok: false, error: 'File does not match the PrivacyCheck backup format.' }
+    }
+
+    const completedSet = new Set(
+      parsed.completedIds.filter((id) => typeof id === 'string' && id.trim().length > 0)
+    )
+    const defaultIds = new Set(defaultTasks.map((task) => task.id))
+    const seenCustomIds = new Set()
+
+    const customTasks = (parsed.customTasks || [])
+      .filter((task) => {
+        if (!isValidCustomTask(task)) return false
+        const trimmedId = task.id.trim()
+        if (defaultIds.has(trimmedId) || seenCustomIds.has(trimmedId)) return false
+        const cleanedSteps = task.steps
+          .filter((step) => typeof step === 'string' && step.trim().length > 0)
+          .map((step) => step.trim())
+        if (cleanedSteps.length === 0) return false
+        seenCustomIds.add(trimmedId)
+        return true
+      })
+      .map((task) => {
+        const trimmedId = task.id.trim()
+        return {
+          id: trimmedId,
+          title: task.title.trim(),
+          category: task.category,
+          impact: task.impact,
+          summary: task.summary.trim(),
+          risk: task.risk.trim(),
+          steps: task.steps
+            .filter((step) => typeof step === 'string' && step.trim().length > 0)
+            .map((step) => step.trim()),
+          tools: normalizeTools(task.tools),
+          isCustom: true,
+          completed: Boolean(task.completed) || completedSet.has(trimmedId),
+        }
+      })
+
+    const defaults = defaultTasks.map((task) => cloneDefaultTask(task, completedSet))
+    tasks.value = [...defaults, ...customTasks]
+
+    return {
+      ok: true,
+      completedCount: tasks.value.filter((task) => task.completed).length,
+      customCount: customTasks.length,
+    }
+  }
+
   return {
     tasks,
     totalTasks,
@@ -251,5 +334,7 @@ export const useAuditStore = defineStore('audit', () => {
     updateCustomTask,
     deleteCustomTask,
     resetProgress,
+    exportAuditData,
+    importAuditData,
   }
 })

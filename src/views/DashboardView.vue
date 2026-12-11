@@ -4,6 +4,7 @@ import { RouterLink, useRouter } from 'vue-router'
 import AppIcon from '../components/AppIcon.vue'
 import CategoryProgressCard from '../components/CategoryProgressCard.vue'
 import ConfirmDialog from '../components/ConfirmDialog.vue'
+import DataTransferPanel from '../components/DataTransferPanel.vue'
 import ScoreOverviewCard from '../components/ScoreOverviewCard.vue'
 import TaskItem from '../components/TaskItem.vue'
 import { useAuditStore } from '../stores/auditStore'
@@ -11,6 +12,7 @@ import { useAuditStore } from '../stores/auditStore'
 const router = useRouter()
 const store = useAuditStore()
 const showResetDialog = ref(false)
+const transferFeedback = ref(null)
 
 function openCategory(category) {
   router.push({ name: 'audit', query: { category } })
@@ -19,6 +21,40 @@ function openCategory(category) {
 function confirmReset() {
   store.resetProgress()
   showResetDialog.value = false
+}
+
+function handleExport() {
+  const data = store.exportAuditData()
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  const dateStamp = new Date().toISOString().slice(0, 10)
+  link.href = url
+  link.download = `privacy-check-backup-${dateStamp}.json`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+  transferFeedback.value = {
+    type: 'success',
+    message: 'Audit backup exported as JSON.',
+  }
+}
+
+function handleImport(jsonText) {
+  const result = store.importAuditData(jsonText)
+  if (result.ok) {
+    const taskLabel = result.customCount === 1 ? 'task' : 'tasks'
+    transferFeedback.value = {
+      type: 'success',
+      message: `Imported backup: ${result.completedCount} completed, ${result.customCount} custom ${taskLabel}.`,
+    }
+  } else {
+    transferFeedback.value = {
+      type: 'error',
+      message: result.error,
+    }
+  }
 }
 </script>
 
@@ -123,6 +159,13 @@ function confirmReset() {
         </p>
       </div>
     </section>
+
+    <DataTransferPanel
+      :feedback="transferFeedback"
+      @export="handleExport"
+      @import="handleImport"
+      @dismiss-feedback="transferFeedback = null"
+    />
 
     <ConfirmDialog
       :open="showResetDialog"

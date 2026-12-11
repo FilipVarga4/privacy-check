@@ -107,5 +107,17 @@ defineProps({
       <path d="M12 20H21" />
       <path d="M16.5 3.5A2.12 2.12 0 0 1 19.5 6.5L7 19L3 20L4 16L16.5 3.5Z" />
     </template>
+
+    <template v-else-if="name === 'download'">
+      <path d="M12 3.5V15" />
+      <path d="M7.5 10.5L12 15L16.5 10.5" />
+      <path d="M4.5 16.5V19C4.5 19.8 5.2 20.5 6 20.5H18C18.8 20.5 19.5 19.8 19.5 19V16.5" />
+    </template>
+
+    <template v-else-if="name === 'upload'">
+      <path d="M12 15.5V4" />
+      <path d="M7.5 8.5L12 4L16.5 8.5" />
+      <path d="M4.5 16.5V19C4.5 19.8 5.2 20.5 6 20.5H18C18.8 20.5 19.5 19.8 19.5 19V16.5" />
+    </template>
   </svg>
 </template>
